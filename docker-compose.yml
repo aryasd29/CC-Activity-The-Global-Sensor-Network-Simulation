@@ -1,0 +1,45 @@
+services:
+  pg_node:
+    image: postgres:15
+    container_name: pg_node
+    environment:
+      POSTGRES_PASSWORD: password123
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+
+  cassandra_node1:
+    image: cassandra:latest
+    container_name: cassandra_node1
+    ports:
+      - "9042:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TestCluster
+      - MAX_HEAP_SIZE=256M
+      - HEAP_NEWSIZE=50M
+      - CASSANDRA_NUM_TOKENS=16
+
+  cassandra_node2:
+    image: cassandra:latest
+    container_name: cassandra_node2
+    depends_on:
+      - cassandra_node1
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TestCluster
+      - CASSANDRA_SEEDS=cassandra_node1
+      - MAX_HEAP_SIZE=256M
+      - HEAP_NEWSIZE=50M
+      - CASSANDRA_NUM_TOKENS=16
+
+  cassandra_node3:
+    image: cassandra:latest
+    container_name: cassandra_node3
+    depends_on:
+      - cassandra_node1
+    environment:
+      - CASSANDRA_CLUSTER_NAME=TestCluster
+      - CASSANDRA_SEEDS=cassandra_node1
+      - MAX_HEAP_SIZE=256M
+      - HEAP_NEWSIZE=50M
+      - CASSANDRA_NUM_TOKENS=16
